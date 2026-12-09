@@ -1,0 +1,6 @@
+[theme]
+base = "light"
+primaryColor = "#4b6fa5"
+
+[server]
+headless = true

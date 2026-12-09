@@ -1,0 +1,105 @@
+# Classification rules. Priority: [[override]] -> automatic netting pairs -> [categories] keyword rules -> "Other".
+# Every transaction records which rule classified it (column classified_by), so any number can be audited.
+
+[settings]
+other = "Other"
+large_other_threshold = 300      # "Other" transactions above this amount (Bs) are flagged for a new rule
+own_accounts = ["ANDES CREDIT UNION"]   # transfers to your own accounts are not spending
+
+# ---------------------------------------------------------------- keyword rules (counterparty or description)
+[categories.Salary]
+type = "income"
+contains = ["PAYROLL DEPOSIT"]
+
+[categories."Extra income"]
+type = "income"
+contains = ["FREELANCE CLIENT"]
+
+[categories."Friends paying back"]
+type = "income"
+contains_any_person = true       # incoming QR transfers from people
+channel = "QR"
+
+[categories.Rent]
+type = "expense"
+contains = ["INMOBILIARIA LOS PINOS"]
+
+[categories.Utilities]
+type = "expense"
+contains = ["AGUAS DEL VALLE", "ELECTRICIDAD ANDINA"]
+
+[categories."Phone and internet"]
+type = "expense"
+contains = ["TELEMOVIL"]
+
+[categories.Subscriptions]
+type = "expense"
+contains = ["STREAMFLIX", "MELODIA MUSIC"]
+
+[categories.Gym]
+type = "expense"
+contains = ["FITZONE GYM"]
+
+[categories.Groceries]
+type = "expense"
+contains = ["HIPERMERCADO", "SUPERMERCADO", "MERCADO CENTRAL"]
+
+[categories."Work lunches"]
+type = "expense"
+contains = ["CAFE LA PLAZA", "SALTEÑERIA", "MENU EJECUTIVO"]
+
+[categories."Restaurants and nights out"]
+type = "expense"
+contains = ["PIZZERIA", "SUSHI", "PARRILLADA", "BAR LA ESQUINA"]
+
+[categories."Friends and social"]
+type = "expense"
+contains_any_person = true       # outgoing QR transfers to people
+channel = "QR"
+
+[categories.Transport]
+type = "expense"
+contains = ["MOVIL RIDE", "RADIO TAXI"]
+
+[categories."Cash withdrawals"]
+type = "expense"
+contains = ["ATM "]
+
+[categories."Large purchases"]
+type = "expense"
+contains = ["TECNOSTORE", "MUEBLERIA"]
+
+[categories."Health and personal care"]
+type = "expense"
+contains = ["FARMACIA", "OPTICA", "PELUQUERIA"]
+
+[categories."Books and education"]
+type = "expense"
+contains = ["LIBRERIA"]
+
+[categories."Savings transfer (USD)"]
+type = "non_operating"
+contains = ["ANDES CREDIT UNION", "DEPOSIT FROM BANCO ANDINO"]
+
+[categories."Interest (USD)"]
+type = "income"
+contains = ["INTEREST PAID"]
+
+# ---------------------------------------------------------------- automatic netting
+# A purchase and its refund (same counterparty, same day, opposite amounts) cancel out.
+[netting]
+same_day = true
+category = "Refunded purchases (net 0)"
+
+# ---------------------------------------------------------------- one-off overrides (date + amount)
+[[override]]
+date = 2026-10-10
+amount = -199.00
+category = "Gifts"
+note = "My share of a birthday gift, not a night out"
+
+[[override]]
+date = 2026-03-15
+amount = 2500.00
+category = "Extra income"
+note = "Freelance payment; the e-statement has no counterparty"

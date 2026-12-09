@@ -1,0 +1,45 @@
+# Inputs for the month-end forecast.
+
+[forecast]
+months_for_average = 3            # months used to estimate typical variable spending
+salary = 10600                    # expected monthly salary (Bs)
+salary_day = 28
+
+[[recurring]]                     # fixed bills: if not yet paid this month, they are still to come
+name = "Rent"
+category = "Rent"
+amount = 2400
+day = 5
+
+[[recurring]]
+name = "Utilities"
+category = "Utilities"
+amount = 320
+day = 2
+
+[[recurring]]
+name = "Gym"
+category = "Gym"
+amount = 350
+day = 5
+
+[[recurring]]
+name = "Phone"
+category = "Phone and internet"
+amount = 150
+day = 10
+
+[[recurring]]
+name = "Subscriptions"
+category = "Subscriptions"
+amount = 170
+day = 8
+
+[[pending]]                       # one-off expenses expected this month
+name = "Christmas gifts"
+amount = 1200
+month = "2026-12"
+
+[[receivable]]                    # money people owe you
+name = "Concert tickets (Diego)"
+amount = 350
