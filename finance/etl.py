@@ -14,6 +14,7 @@ from .dedupe import dedupe
 from .parsers import parser_for
 
 ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = 2  # bump when the database layout changes; the app rebuilds an older database
 MANUAL = ["no rule", "e-statement (no counterparty)"]  # rows still waiting for a rule or for detail
 STATEMENTS, CONFIG, DB = ROOT / "statements", ROOT / "config", ROOT / "data" / "finance.sqlite"
 
@@ -79,7 +80,7 @@ def run(statements: Path = STATEMENTS, db: Path = DB, log=print) -> dict:
     monthly, category_month = monthly_tables(tx, fx)
     budget = tomllib.loads((CONFIG / "budget.toml").read_text(encoding="utf-8"))
     review = clf.review(tx)
-    meta = {"refreshed_at": datetime.now().isoformat(timespec="seconds"), "first_date": tx.date.min(), "last_date": tx.date.max(),
+    meta = {"schema": SCHEMA, "refreshed_at": datetime.now().isoformat(timespec="seconds"), "first_date": tx.date.min(), "last_date": tx.date.max(),
             "files": len(files), "raw_rows": len(raw), "duplicates_dropped": dropped, "transactions": len(tx),
             "to_review": len(review), "projection": budget.get("projection", {}), "share_auto_classified": round(float((~tx.classified_by.isin(MANUAL)).mean()), 4)}
     db.parent.mkdir(parents=True, exist_ok=True)

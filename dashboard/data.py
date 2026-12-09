@@ -9,14 +9,24 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from finance.etl import DB, run
+from finance.etl import DB, SCHEMA, run
 
 BOB, USD = "Banco Andino Bs", "Andes Credit Union USD"
 TYPES = {"expense": "Expense", "income": "Income", "non_operating": "Non-operating", "excluded": "Excluded"}
 
 
+def _schema(path: Path) -> int:
+    try:
+        with sqlite3.connect(path) as con:
+            row = con.execute("SELECT value FROM meta WHERE key = 'schema'").fetchone()
+        return int(json.loads(row[0])) if row else 0
+    except sqlite3.Error:
+        return 0
+
+
 def db_path() -> Path:
-    if not DB.exists():
+    """The database, (re)built by the ETL when it is missing or was built by an older version of the code."""
+    if not DB.exists() or _schema(DB) != SCHEMA:
         run(log=lambda *_: None)
     return DB
 
