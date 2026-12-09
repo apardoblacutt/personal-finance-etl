@@ -2,7 +2,7 @@
 
 * Banco Andino (fictional), savings account in bolivianos:
     - account statements as PDF, one per download, with OVERLAPPING date ranges (like real downloads),
-      and two gaps that only the monthly e-statement covers;
+      and two short gaps that only the monthly e-statement covers;
     - monthly e-statements as PDF (less detail: no counterparty);
 * Andes Credit Union (fictional), USD account: CSV export.
 
@@ -180,13 +180,13 @@ def main() -> None:
         if f.is_file() and f.suffix in (".pdf", ".csv"):
             f.unlink()
     # detailed downloads: ~6-week windows every month (overlaps), skipping two windows (gaps)
-    gaps = {date(2025, 8, 1), date(2026, 3, 1)}
+    gaps = {date(2025, 8, 1), date(2026, 3, 1)}  # months whose detailed download stops on the 14th
     n = 0
     for m in month_starts(START, END):
         a = m - timedelta(days=10) if m > START else START
         b = min(date(m.year + m.month // 12, m.month % 12 + 1, 1) - timedelta(days=1), END)
         if m in gaps:
-            continue
+            b = m + timedelta(days=13)  # a gap of about a week until the next download: only the e-statement covers it
         rows = [t for t in txs if a <= t.when.date() <= b]
         account_pdf(OUT / "andino" / f"andino_activity_{a:%Y%m%d}_{b:%Y%m%d}.pdf", rows, a, b)
         n += 1

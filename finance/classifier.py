@@ -83,6 +83,10 @@ class Classifier:
         df.loc[pending, ["category", "classified_by"]] = [PENDING, "e-statement (no counterparty)"]
         df.loc[rest & ~pending, ["category", "classified_by"]] = [self.other, "no rule"]
         df["type"] = df.category.map(self.kind).fillna("expense")
+        # sub-category: the counterparty (or the bank's description when there is none)
+        name = df.counterparty.where(df.counterparty.fillna("") != "", df.description.fillna(""))
+        df["subcategory"] = name.str.title().str.replace(r"\bS\.R\.L\.?$", "SRL", regex=True)
+        df.loc[df.category == PENDING, "subcategory"] = ""
         # rows still pending detail count as income or spending by sign, so monthly totals stay complete
         df.loc[df.category == PENDING, "type"] = df.amount.map(lambda a: "income" if a > 0 else "expense")
         return df

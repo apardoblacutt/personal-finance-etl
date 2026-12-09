@@ -1,45 +1,72 @@
-# Inputs for the month-end forecast.
+# Inputs for the month-end close and the projections (same structure as the author's private version).
 
-[forecast]
-months_for_average = 3            # months used to estimate typical variable spending
-salary = 10600                    # expected monthly salary (Bs)
-salary_day = 28
+[projection]
+months_for_average = 6                       # full months used for the average salary and variable spending
+extraordinary_categories = ["Large purchases"]   # lumpy spending kept out of the averages (and unticked by default)
+no_spend_rest_of_month = []                  # variable categories with no more spending expected this month
 
-[[recurring]]                     # fixed bills: if not yet paid this month, they are still to come
+# ---------------------------------------------------------------- fixed monthly payments
+# A payment counts as made this month when a transaction of that category (and sub-category, if given) appears.
+[[recurring]]
 name = "Rent"
 category = "Rent"
 amount = 2400
-day = 5
 
 [[recurring]]
-name = "Utilities"
+name = "Water and electricity"
 category = "Utilities"
 amount = 320
-day = 2
 
 [[recurring]]
 name = "Gym"
 category = "Gym"
 amount = 350
-day = 5
 
 [[recurring]]
-name = "Phone"
+name = "Mobile phone"
 category = "Phone and internet"
 amount = 150
-day = 10
 
 [[recurring]]
-name = "Subscriptions"
+name = "Streaming"
 category = "Subscriptions"
-amount = 170
-day = 8
+sub = "Streamflix"
+amount = 125
 
-[[pending]]                       # one-off expenses expected this month
-name = "Christmas gifts"
-amount = 1200
+[[recurring]]
+name = "Music"
+category = "Subscriptions"
+sub = "Melodia Music"
+amount = 45
+
+# ---------------------------------------------------------------- monthly budget for day-to-day spending (Bs)
+[budget]
+"Groceries" = 1300
+"Work lunches" = 750
+"Restaurants and nights out" = 1000
+"Transport" = 300
+"Friends and social" = 250
+"Health and personal care" = 450
+
+# ---------------------------------------------------------------- one-off items
+[[pending]]                       # one-off expenses still to pay this month
+name = "Car insurance renewal"
+amount = 600
 month = "2026-12"
 
 [[receivable]]                    # money people owe you
 name = "Concert tickets (Diego)"
 amount = 350
+
+[[expected]]                      # expected income or spending in a given month (amount "salary" = average salary)
+type = "income"
+month = "2026-12"
+name = "Year-end bonus"
+amount = "salary"
+
+[[expected]]
+type = "expense"
+month = "2026-12"
+name = "Christmas gifts"
+amount = 800
+amount_max = 1500

@@ -1,6 +1,6 @@
 # Personal Finance ETL
 
-**Drop a bank-statement PDF in a folder and get a categorized, deduplicated budget dashboard with a month-end forecast. No spreadsheet in between.**
+**Drop a bank-statement PDF in a folder and get a categorized, deduplicated budget app with a month-end close and projections. No spreadsheet in between.**
 
 [![Live demo](https://img.shields.io/badge/▶_Live_demo-Streamlit-ff4b4b?style=for-the-badge)](https://personal-finance-etl.streamlit.app)
 [![Case study](https://img.shields.io/badge/Case_study-read-0969da?style=for-the-badge)](docs/case-study.md)
@@ -33,17 +33,18 @@ An ETL pipeline built like a production reporting system, applied to a household
   classifier** with a clear priority order (manual overrides → automatic refund netting → keyword rules → "Other");
   conversion to both currencies at the central bank's month-end rate.
 - **Load:** one SQLite database with 9 tables, ready for SQL or any BI tool.
-- **Serve:** a Streamlit dashboard: this month, a **month-end cash forecast**, trends, net worth in two currencies,
-  data quality, and a searchable transaction table.
+- **Serve:** a Streamlit app with four tabs: **today's balances** (currency mix, this month's spending, fixed payments,
+  budget and the month-end close), **monthly analysis**, **historical analysis** and **projections** to year-end, in
+  bolivianos or dollars at the click of a button.
 - **Automate:** `make watch` re-runs everything seconds after a new PDF lands in the folder.
 
 ## The result
 
 | | |
 |---|---|
-| **25** files, **1,699** rows read | **363** duplicates removed automatically |
-| **1,336** unique transactions, Jan 2025 → Dec 2026 | **93.8%** classified automatically, the rest queued for review |
-| **Seconds** from new PDF to updated dashboard | **Month-end forecast** of cash and savings |
+| **27** files, **1,791** rows read | **455** duplicates removed automatically |
+| **1,336** unique transactions, Jan 2025 → Dec 2026 | **98.1%** classified automatically, the rest queued for review |
+| **Seconds** from new PDF to updated dashboard | **Month-end close** and year-end projection |
 
 *(Figures for the synthetic demo dataset. The author's private version of this pipeline reads real statements from
 three financial institutions in two currencies and refreshes daily.)*
@@ -59,8 +60,7 @@ flowchart LR
     C --> D[Rules classifier<br/>config/rules.toml]
     E[Central bank<br/>month-end FX] --> F
     D --> F[(SQLite<br/>9 tables)]
-    F --> G[Streamlit dashboard]
-    F --> H[Month-end forecast]
+    F --> G[Streamlit app<br/>4 tabs, Bs / USD]
     F --> I[Review queue<br/>python -m finance review]
 ```
 
@@ -72,9 +72,9 @@ flowchart LR
 
 ## Key insights the dashboard surfaces *(synthetic data)*
 
-1. **Will I make it to payday?** The forecast waterfall goes from cash today to projected month-end cash: fixed bills
-   still due, expected variable spending (Bs 165 per day, the average of the last three full months), one-off
-   expenses, salary to come and money owed to me.
+1. **Will I make it to month-end?** The close of the month starts from today's balance and adds the salary still to
+   come and money owed to me, then subtracts the fixed payments not yet debited, what is left of the day-to-day budget
+   and expected one-off expenses (Christmas gifts as a range), so the result is a range, not a single guess.
 2. **The currency illusion.** Net worth keeps rising in bolivianos after mid-2026, but in US dollars it fell about 22%
    between May and July 2026, when the official exchange rate moved from 6.86 to about 12 Bs/USD.
 3. **Where the money goes.** Rent, groceries and nights out are over half of spending; work lunches are small tickets
@@ -151,7 +151,8 @@ erDiagram
     FILES ||--o{ TRANSACTIONS : source_file
 ```
 
-Plus `recurring`, `pending` and `receivables` (inputs of the forecast, from [`config/budget.toml`](config/budget.toml))
+Plus `recurring`, `budget`, `expected`, `pending` and `receivables` (inputs of the month-end close and the projections,
+from [`config/budget.toml`](config/budget.toml))
 and `meta` (row counts, duplicates dropped, share classified, last refresh).
 
 ## Run it in one command
@@ -170,20 +171,20 @@ Other targets: `make etl`, `make review` (what needs a rule), `make watch` (fold
 │   ├── parsers/          # one module per statement format + balance-chain check
 │   ├── dedupe.py         # overlap removal, most detailed source wins
 │   ├── classifier.py     # rules engine
-│   ├── forecast.py       # month-end projection
 │   └── etl.py            # extract -> transform -> load (SQLite)
-├── streamlit_app.py      # dashboard
+├── streamlit_app.py      # Streamlit app (4 tabs)
+├── dashboard/            # theme, UI components and data access of the app
 ├── synthetic/            # generator of fictional statements (PDF + CSV)
 ├── statements/           # the generated synthetic statements (inputs of the demo)
 ├── config/               # rules.toml, budget.toml, fx_rates.csv
-└── tests/                # pytest: parsers, dedup, rule priority, forecast arithmetic, end-to-end ETL
+└── tests/                # pytest: parsers, dedup, rule priority, end-to-end ETL, app smoke test
 ```
 
 ## Demo vs. private version
 
 | In this repository | Private (the author's own finances) |
 |---|---|
-| Same architecture, classifier engine and forecast | Real statements from 3 institutions |
+| Same architecture, classifier engine and dashboard design | Real statements from 3 institutions |
 | Fictional banks, synthetic PDFs and CSV | Personal rules and categories |
 | Streamlit Community Cloud demo | Password-protected deployment, upload from the phone via a synced folder |
 

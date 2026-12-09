@@ -23,7 +23,7 @@ left. My banks only offer PDF statements and a monthly e-statement by e-mail; bu
 
 - From a new PDF to an updated dashboard in seconds, with a folder watcher; no manual reconciliation.
 - A month-end close and forecast view (cash today, bills still due, expected spending, projected balance), refreshed daily in the private version.
-- On the synthetic demo: 1,699 rows read from 25 files, 363 duplicates removed, 93.8% classified automatically.
+- On the synthetic demo: 1,791 rows read from 27 files, 455 duplicates removed, 98.1% classified automatically.
 
 ## What I would do next
 
